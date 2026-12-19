@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Photo Booth</title>
-  <link rel="stylesheet" href="style.css?v=34" />
+  <link rel="stylesheet" href="style.css?v=35" />
 </head>
 <body>
   <div class="window">
@@ -40,6 +40,11 @@
         <button class="shutter" id="shutter" title="사진 찍기 (Space)">
           <svg viewBox="0 0 24 24"><path d="M9 4.5h6l1.6 2.2H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 19.7H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 6.7h3.4z"/><circle cx="12" cy="13" r="3.6" class="lens"/></svg>
         </button>
+        <div class="pager" id="pager">
+          <button class="page-arrow" id="pagePrev" title="이전 페이지 (←)"><svg viewBox="0 0 20 22"><path d="M18 2 L3 11 L18 20 Z"/></svg></button>
+          <div class="page-dots" id="pageDots"></div>
+          <button class="page-arrow" id="pageNext" title="다음 페이지 (→)"><svg viewBox="0 0 20 22"><path d="M2 2 L17 11 L2 20 Z"/></svg></button>
+        </div>
         <div class="viewer-actions" id="viewerActions">
           <button id="downloadBtn">저장</button>
           <button id="deleteBtn" class="danger">삭제</button>
@@ -53,6 +58,6 @@
     <section class="strip" id="strip" aria-label="촬영한 사진"></section>
   </div>
 
-  <script type="module" src="app.js?v=34"></script>
+  <script type="module" src="app.js?v=35"></script>
 </body>
 </html>

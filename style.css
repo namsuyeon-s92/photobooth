@@ -185,3 +185,15 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .thumb.selected { outline-color: #0a84ff; }
 .thumb img { height: 100%; display: block; }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+
+/* ---------- 효과 페이지 넘기기 (◀ ● ● ▶) ---------- */
+.pager { display: none; align-items: center; gap: 26px; }
+.window.grid-open .pager { display: flex; }
+.window.grid-open .shutter { display: none; }
+.page-arrow { width: 30px; height: 32px; display: grid; place-items: center; }
+.page-arrow svg { width: 24px; height: 26px; fill: #8e8e8e; transition: fill .15s; }
+.page-arrow:hover svg { fill: #d0d0d0; }
+.page-dots { display: flex; gap: 22px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: #6a6a6a; transition: background .15s, transform .15s; }
+.dot:hover { background: #8a8a8a; }
+.dot.active { background: #1857d8; }

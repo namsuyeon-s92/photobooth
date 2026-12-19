@@ -39,7 +39,12 @@ const EFFECTS = [
   { name: "장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "털모자", layers: ["knitHat"] },
+  // ---- 2페이지 ----
+  { name: "털모자 2", layers: ["knitHat2"] },
 ];
+const PER_PAGE = 9;
+const PAGE_COUNT = Math.ceil(EFFECTS.length / PER_PAGE);
+let page = 0;
 
 let current = 4;
 let view = "live"; // live | grid | viewer
@@ -312,7 +317,7 @@ function pompom(c, x, y, r) {
 
 /* ---------- 소품 이미지 ---------- */
 // 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
-const ASSET_VERSION = 12;
+const ASSET_VERSION = 13;
 function loadImg(src) {
   src += `?v=${ASSET_VERSION}`;
   const img = new Image();
@@ -324,6 +329,7 @@ const IMG = {
   mitten: loadImg("assets/mitten.png"),
   knitHat: loadImg("assets/knit_hat.png"),
   treeCostume: loadImg("assets/tree_costume.png"),
+  knitHat2: loadImg("assets/knit_hat2.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -451,6 +457,11 @@ function drawGlasses(c) {
   c.stroke();
 }
 
+/* 털모자 2: 앞 챙 아랫선(약 -4.7° 기울어짐)을 이마와 나란하게, 그 가운데(이미지 400, 436)가 이마에 */
+function drawKnitHat2(c) {
+  if (ready(IMG.knitHat2)) drawImg(c, IMG.knitHat2, 1.5, 400, 436, 0.082);
+}
+
 /* 트리 옷: 옷 구멍 가운데(이미지 253, 295)가 얼굴 가운데에 오도록, 구멍 높이 ≈ 얼굴 길이 */
 function drawTreeCostume(c) {
   if (ready(IMG.treeCostume)) drawImg(c, IMG.treeCostume, 2.0, 253, 295);
@@ -495,6 +506,7 @@ const FACE_LAYERS = {
   glasses: { at: "eyes", dy: 0, fn: drawGlasses },
   knitHat: { at: "top", dy: 0.25, fn: drawKnitHat },
   treeCostume: { at: "center", dy: 0, fn: drawTreeCostume },
+  knitHat2: { at: "top", dy: 0.25, fn: drawKnitHat2 },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
 };
 
@@ -865,8 +877,28 @@ const tiles = EFFECTS.map((eff, i) => {
   return { el, canvas, ctx: canvas.getContext("2d") };
 });
 
+/* ---------- 효과 페이지 (◀ ● ● ▶) ---------- */
+const dotsEl = $("#pageDots");
+const dots = Array.from({ length: PAGE_COUNT }, (_, p) => {
+  const d = document.createElement("button");
+  d.className = "dot";
+  d.title = `${p + 1}페이지`;
+  d.addEventListener("click", () => setPage(p));
+  dotsEl.append(d);
+  return d;
+});
+function setPage(p) {
+  page = (p + PAGE_COUNT) % PAGE_COUNT;
+  tiles.forEach((t, i) => (t.el.style.display = Math.floor(i / PER_PAGE) === page ? "" : "none"));
+  dots.forEach((d, i) => d.classList.toggle("active", i === page));
+}
+$("#pagePrev").addEventListener("click", () => setPage(page - 1));
+$("#pageNext").addEventListener("click", () => setPage(page + 1));
+
 function setView(v) {
+  if (v === "grid" && view !== "grid") setPage(Math.floor(current / PER_PAGE));
   view = v;
+  win.classList.toggle("grid-open", v === "grid" && PAGE_COUNT > 1);
   stage.classList.toggle("grid-view", v === "grid");
   stage.classList.toggle("viewer-view", v === "viewer");
   win.classList.toggle("viewing", v === "viewer");
@@ -890,7 +922,9 @@ function loop(now) {
     detect(now);
     updateParticles(dt);
     if (view === "grid") {
-      tiles.forEach((t, i) => render(t.ctx, t.canvas.width, t.canvas.height, EFFECTS[i]));
+      tiles.forEach((t, i) => {
+        if (Math.floor(i / PER_PAGE) === page) render(t.ctx, t.canvas.width, t.canvas.height, EFFECTS[i]);
+      });
     } else if (view === "live") {
       render(mctx, mainCanvas.width, mainCanvas.height, EFFECTS[current]);
     }
@@ -1013,6 +1047,10 @@ document.addEventListener("keydown", (e) => {
     shoot();
   } else if (e.key === "Escape") {
     setView("live");
+  } else if (view === "grid" && e.key === "ArrowLeft") {
+    setPage(page - 1);
+  } else if (view === "grid" && e.key === "ArrowRight") {
+    setPage(page + 1);
   }
 });
 
