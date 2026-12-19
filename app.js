@@ -336,7 +336,7 @@ function drawImg(c, img, width, ax, ay, rot = 0) {
 function drawHat(c) {
   if (ready(IMG.hat)) {
     // 흰 털 띠 가운데가 이마 위에 오도록
-    c.translate(0, -0.03);
+    c.translate(0, 0.06);
     drawImg(c, IMG.hat, 1.75, 250, 195, 0.22);
     return;
   }
