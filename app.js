@@ -311,7 +311,7 @@ function pompom(c, x, y, r) {
 
 /* ---------- 소품 이미지 ---------- */
 // 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
-const ASSET_VERSION = 10;
+const ASSET_VERSION = 11;
 function loadImg(src) {
   src += `?v=${ASSET_VERSION}`;
   const img = new Image();
@@ -473,9 +473,9 @@ function drawGlasses(c) {
   c.stroke();
 }
 
-/* 털모자: 앞 챙 가운데(이미지 222, 262)가 이마에, 귀덮개가 귀 위에 오도록 */
+/* 털모자: 일자로 편 앞 챙 가운데(이미지 222, 284)가 이마에, 귀덮개가 귀 위에 오도록 */
 function drawKnitHat(c) {
-  if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.68, 222, 262);
+  if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.68, 222, 284);
 }
 
 /* 눈사람 모자: 하얀 털모자 + 꼭대기 방울 + 빨간 귀마개 */
