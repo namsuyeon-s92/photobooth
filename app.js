@@ -449,7 +449,7 @@ function drawNose(c) {
 
 function drawGlasses(c) {
   const gap = 0.27; // 얼굴 가운데에서 렌즈 가운데까지 거리 (얼굴 너비 기준)
-  const lw = 0.32, lh = 0.2;
+  const lw = 0.352, lh = 0.22;
   c.strokeStyle = "#e3221d";
   c.lineWidth = 0.04;
   c.fillStyle = "rgba(255,255,255,.08)";
