@@ -432,7 +432,7 @@ function drawAntlers(c) {
 
 function drawNose(c) {
   if (ready(IMG.nose)) {
-    drawImg(c, IMG.nose, 0.288, IMG.nose.naturalWidth / 2, IMG.nose.naturalHeight / 2);
+    drawImg(c, IMG.nose, 0.302, IMG.nose.naturalWidth / 2, IMG.nose.naturalHeight / 2);
     return;
   }
   const g = c.createRadialGradient(-0.03, -0.04, 0.01, 0, 0, 0.11);
