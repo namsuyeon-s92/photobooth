@@ -448,22 +448,27 @@ function drawNose(c) {
 }
 
 function drawGlasses(c) {
+  const gap = 0.27; // 얼굴 가운데에서 렌즈 가운데까지 거리 (얼굴 너비 기준)
+  const lw = 0.32, lh = 0.2;
   c.strokeStyle = "#e3221d";
   c.lineWidth = 0.04;
   c.fillStyle = "rgba(255,255,255,.08)";
   for (const s of [-1, 1]) {
     c.beginPath();
-    c.roundRect(s * 0.21 - 0.16, -0.1, 0.32, 0.2, 0.05);
+    c.roundRect(s * gap - lw / 2, -lh / 2, lw, lh, 0.05);
     c.fill();
     c.stroke();
   }
+  const inner = gap - lw / 2, outer = gap + lw / 2;
   c.beginPath();
-  c.moveTo(-0.05, -0.03);
-  c.quadraticCurveTo(0, -0.08, 0.05, -0.03);
-  c.moveTo(-0.37, -0.06);
-  c.lineTo(-0.5, -0.03);
-  c.moveTo(0.37, -0.06);
-  c.lineTo(0.5, -0.03);
+  // 코 다리
+  c.moveTo(-inner, -0.03);
+  c.quadraticCurveTo(0, -0.09, inner, -0.03);
+  // 안경 다리
+  c.moveTo(-outer, -0.06);
+  c.lineTo(-outer - 0.1, -0.03);
+  c.moveTo(outer, -0.06);
+  c.lineTo(outer + 0.1, -0.03);
   c.stroke();
 }
 
