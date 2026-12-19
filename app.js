@@ -35,7 +35,7 @@ const EFFECTS = [
   { name: "루돌프 안경", layers: ["antlers", "glasses", "nose"] },
   { name: "트리 옷", layers: ["treeCostume"] },
   { name: "기본", layers: [] },
-  { name: "눈사람", layers: ["ground", "scarf", "snowHat", "orangeNose", "snow"] },
+  { name: "눈사람", layers: ["ground", "scarf", "snow"] },
   { name: "벙어리 장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "털모자", layers: ["knitHat"] },
@@ -461,84 +461,6 @@ function drawKnitHat(c) {
   if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.68, 222, 284);
 }
 
-/* 눈사람 모자: 하얀 털모자 + 꼭대기 방울 + 빨간 귀마개 */
-function drawSnowHat(c) {
-  // 모자 몸통
-  const g = c.createLinearGradient(-0.5, -0.6, 0.5, 0.1);
-  g.addColorStop(0, "#ffffff");
-  g.addColorStop(1, "#e4e9ee");
-  c.fillStyle = g;
-  c.beginPath();
-  c.moveTo(-0.6, 0.06);
-  c.bezierCurveTo(-0.62, -0.42, -0.3, -0.62, 0, -0.62);
-  c.bezierCurveTo(0.3, -0.62, 0.62, -0.42, 0.6, 0.06);
-  c.closePath();
-  c.fill();
-  // 복슬복슬한 가장자리
-  for (let i = 0; i <= 20; i++) {
-    const t = i / 20, a = Math.PI + t * Math.PI;
-    c.fillStyle = i % 2 ? "#f6f8fa" : "#ffffff";
-    circle(c, Math.cos(a) * 0.58, -0.25 + Math.sin(a) * 0.37, 0.06);
-  }
-  // 털 질감 (매 프레임 같은 위치에 찍히도록 고정 난수)
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 70; i++) {
-    const x = (rnd() * 2 - 1) * 0.5, y = -0.55 + rnd() * 0.55;
-    c.fillStyle = `rgba(190,200,212,${0.05 + rnd() * 0.07})`;
-    circle(c, x, y, 0.008 + rnd() * 0.01);
-  }
-  // 이마 쪽 털 띠
-  fur(c, -0.64, -0.08, 1.28, 0.2);
-  // 귀마개 머리띠
-  c.strokeStyle = "#c8221f";
-  c.lineWidth = 0.08;
-  c.lineCap = "round";
-  c.beginPath();
-  c.ellipse(0, 0.12, 0.6, 0.72, 0, Math.PI * 0.93, Math.PI * 2.07);
-  c.stroke();
-  c.strokeStyle = "rgba(255,255,255,.25)";
-  c.lineWidth = 0.02;
-  c.beginPath();
-  c.ellipse(0, 0.12, 0.6, 0.72, 0, Math.PI * 1.08, Math.PI * 1.92);
-  c.stroke();
-  // 귀마개
-  for (const sx of [-1, 1]) {
-    const x = sx * 0.6, y = 0.32;
-    const pg = c.createRadialGradient(x - sx * 0.03, y - 0.05, 0.01, x, y, 0.2);
-    pg.addColorStop(0, "#f2504a");
-    pg.addColorStop(0.7, "#d32a25");
-    pg.addColorStop(1, "#9e1714");
-    c.fillStyle = pg;
-    c.beginPath();
-    c.ellipse(x, y, 0.12, 0.18, sx * 0.12, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "rgba(255,255,255,.35)";
-    c.beginPath();
-    c.ellipse(x - sx * 0.03, y - 0.08, 0.035, 0.05, sx * 0.3, 0, Math.PI * 2);
-    c.fill();
-  }
-  // 꼭대기 방울
-  pompom(c, 0, -0.64, 0.14);
-}
-
-/* 눈사람 코: 주황색 동그라미 */
-function drawOrangeNose(c) {
-  // 루돌프 빨간 코와 같은 크기: 빨간 코 공 지름 ≈ 0.302 × (61/65) ≈ 0.283 → 반지름 0.142
-  const k = 0.142 / 0.09;
-  c.scale(k, k);
-  const g = c.createRadialGradient(-0.03, -0.035, 0.005, 0, 0, 0.1);
-  g.addColorStop(0, "#ffc06b");
-  g.addColorStop(0.55, "#ff8a1f");
-  g.addColorStop(1, "#d35f00");
-  c.fillStyle = g;
-  circle(c, 0, 0, 0.09);
-  c.fillStyle = "rgba(255,255,255,.6)";
-  c.beginPath();
-  c.ellipse(-0.03, -0.04, 0.025, 0.015, -0.5, 0, Math.PI * 2);
-  c.fill();
-}
-
 function drawScarf(c) {
   const colors = ["#c8202a", "#1f7a3a", "#c8202a", "#f3f3f3"];
   // 늘어진 끝
@@ -574,8 +496,6 @@ const FACE_LAYERS = {
   knitHat: { at: "top", dy: 0.25, fn: drawKnitHat },
   treeCostume: { at: "center", dy: 0, fn: drawTreeCostume },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
-  snowHat: { at: "top", dy: 0.06, fn: drawSnowHat },
-  orangeNose: { at: "nose", dy: 0, fn: drawOrangeNose },
 };
 
 /* ---------- 손에 끼는 벙어리 장갑 ----------
