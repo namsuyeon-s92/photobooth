@@ -341,7 +341,7 @@ function drawHat(c) {
     // 흰 털 띠의 아랫선(이미지에서 약 26° 기울어짐)을 이마와 나란하게 세우고,
     // 그 아랫선 가운데가 이마 위쪽(머리선 살짝 아래)에 오도록
     c.translate(0, 0.1);
-    drawImg(c, IMG.hat, 1.55, 157.8, 199.4, -0.447);
+    drawImg(c, IMG.hat, 1.7, 157.8, 199.4, -0.447);
     return;
   }
   drawHatShape(c);
