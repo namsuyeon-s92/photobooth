@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photo Booth</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <div class="lights"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="title">Photo Booth</div>
+    </header>
+
+    <main class="stage" id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="main"></canvas>
+      <div class="grid" id="grid"></div>
+      <div class="viewer" id="viewer">
+        <img id="viewerImg" alt="촬영한 사진" />
+      </div>
+      <div class="countdown" id="countdown"></div>
+      <div class="flash" id="flash"></div>
+      <div class="status" id="status">카메라를 켜는 중…</div>
+    </main>
+
+    <footer class="toolbar">
+      <div class="left">
+        <div class="modes" role="group" aria-label="촬영 모드">
+          <button class="mode active" data-mode="single" title="사진 1장">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+          </button>
+          <button class="mode" data-mode="four" title="4컷">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="6" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/><rect x="13" y="13" width="7" height="6" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="center">
+        <button class="shutter" id="shutter" title="사진 찍기 (Space)">
+          <svg viewBox="0 0 24 24"><path d="M9 4.5h6l1.6 2.2H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 19.7H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 6.7h3.4z"/><circle cx="12" cy="13" r="3.6" class="lens"/></svg>
+        </button>
+        <div class="viewer-actions" id="viewerActions">
+          <button id="downloadBtn">저장</button>
+          <button id="deleteBtn" class="danger">삭제</button>
+        </div>
+      </div>
+      <div class="right">
+        <button class="effects-btn" id="effectsBtn">효과</button>
+      </div>
+    </footer>
+
+    <section class="strip" id="strip" aria-label="촬영한 사진"></section>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
