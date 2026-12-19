@@ -589,7 +589,7 @@ const FACE_LAYERS = {
   antlers: { at: "top", dy: 0.04, fn: drawAntlers },
   nose: { at: "nose", dy: 0, fn: drawNose },
   glasses: { at: "eyes", dy: 0, fn: drawGlasses },
-  knitHat: { at: "top", dy: 0.31, fn: drawKnitHat },
+  knitHat: { at: "top", dy: 0.29, fn: drawKnitHat },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
   snowHat: { at: "top", dy: 0.06, fn: drawSnowHat },
   orangeNose: { at: "nose", dy: 0, fn: drawOrangeNose },
