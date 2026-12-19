@@ -628,31 +628,95 @@ function handPts(h, W, H) {
 
 // mitten.png 기준 값 (잘라낸 이미지 332×497, 손가락 끝이 아래쪽, 엄지가 왼쪽)
 const MITTEN = {
-  cuffBottom: 112, // 털 소매가 끝나는 y → 손목 위치
+  cuffBottom: 112, // 털 소매가 끝나는 줄 → 손목 근처
+  knuckleRow: 350, // 이 줄까지가 손바닥+엄지(안 구부러짐), 아래는 손가락 부분(구부러짐)
   centerX: 205,    // 손바닥 부분 가운데 x
-  knitLength: 385, // 소매 끝 ~ 장갑 끝 길이
-  handLength: 1.95, // 손목~중지 뿌리 길이의 몇 배를 장갑 길이로 할지
-  shift: 0.3,       // 장갑 전체를 손가락 쪽으로 밀어 올리는 정도 (손목~중지 뿌리 길이 기준)
+  widthScale: 1.95 / 385, // 손목~중지 뿌리 길이 1당 이미지 1px의 가로 배율
+  wristOffset: 0.1, // 소매 끝을 손목에서 손가락 쪽으로 얼마나 올릴지 (손바닥 길이 비율)
+  tipExtra: 0.15,   // 손가락 끝보다 장갑 끝을 얼마나 더 길게 (손목~중지 뿌리 길이 비율)
+  maxBend: 0.6,     // 손가락 부분이 꺾일 수 있는 최대 각도 (라디안, 약 35°)
+  minLength: 0.6,   // 손가락을 접어도 손가락 부분이 이 길이(이미지 비율대로일 때 기준) 밑으로는 안 짧아짐
+  maxLength: 2.4,   // 손가락을 펴면 이 배율까지 늘어나 손끝을 덮음
+  slices: 16,       // 손가락 부분을 나누는 띠 수 (많을수록 부드럽게 휨)
 };
+
+const avgPt = (P, ids) => ({
+  x: ids.reduce((a, i) => a + P[i].x, 0) / ids.length,
+  y: ids.reduce((a, i) => a + P[i].y, 0) / ids.length,
+});
 
 function drawMittens(c, handsPx) {
   const img = IMG.mitten;
   if (!ready(img)) return;
+  const M = MITTEN, iw = img.naturalWidth, ih = img.naturalHeight;
   for (const P of handsPx) {
     const s = Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y);
     if (s < 4) continue;
-    const ux = (P[9].x - P[0].x) / s, uy = (P[9].y - P[0].y) / s;
-    const theta = Math.atan2(uy, ux) + Math.PI / 2; // 손가락 방향이 위(-y)가 되도록
-    // 장갑 기준 오른쪽(x축) 방향으로 엄지가 있으면 좌우 반전
+    const kx = M.widthScale * s;
+
+    // 손바닥 축: 손목 → 손가락 뿌리 관절들의 가운데
+    const A0 = P[0], A1 = avgPt(P, [5, 9, 13, 17]);
+    const palmLen = Math.hypot(A1.x - A0.x, A1.y - A0.y) || 1;
+    const fwd = { x: (A1.x - A0.x) / palmLen, y: (A1.y - A0.y) / palmLen }; // 손가락 방향
+    const theta = Math.atan2(fwd.y, fwd.x) + Math.PI / 2;
+    // 엄지가 장갑 기준 오른쪽에 있으면 좌우 반전
     const thumbSide = (P[2].x - P[0].x) * Math.cos(theta) + (P[2].y - P[0].y) * Math.sin(theta);
-    const k = (MITTEN.handLength * s) / MITTEN.knitLength;
+    const flip = thumbSide > 0 ? -1 : 1;
+
+    // 1) 손바닥+엄지+소매: 한 덩어리
+    const base = { x: A0.x + (A1.x - A0.x) * M.wristOffset, y: A0.y + (A1.y - A0.y) * M.wristOffset };
+    const palmRows = M.knuckleRow - M.cuffBottom;
+    const ky = Math.max(0.5 * kx, Math.min(1.6 * kx, (palmLen * (1 - M.wristOffset)) / palmRows));
     c.save();
-    c.translate(P[0].x, P[0].y);
+    c.translate(base.x, base.y);
     c.rotate(theta);
-    c.translate(0, -MITTEN.shift * s); // 손가락 쪽(위)으로 이동
-    c.scale(thumbSide > 0 ? -k : k, -k); // 세로 뒤집기: 장갑 끝이 손가락 쪽(위)으로
-    c.drawImage(img, -MITTEN.centerX, -MITTEN.cuffBottom);
+    c.scale(flip * kx, -ky);
+    c.drawImage(img, 0, 0, iw, M.knuckleRow + 2, -M.centerX, -M.cuffBottom, iw, M.knuckleRow + 2);
     c.restore();
+
+    // 2) 손가락 부분: 손가락 끝 쪽으로 부드럽게 휘고, 접으면 짧아짐
+    const fingerRows = ih - M.knuckleRow;
+    const start = { x: base.x + fwd.x * palmRows * ky, y: base.y + fwd.y * palmRows * ky };
+    const A3 = avgPt(P, [7, 11, 15, 19]), A4 = avgPt(P, [8, 12, 16, 20]);
+    const ld = Math.hypot(A4.x - A3.x, A4.y - A3.y) || 1;
+    const tip = { x: A4.x + ((A4.x - A3.x) / ld) * M.tipExtra * s, y: A4.y + ((A4.y - A3.y) / ld) * M.tipExtra * s };
+    let dx = tip.x - start.x, dy = tip.y - start.y;
+    const natLen = fingerRows * ky;
+    const len = Math.max(M.minLength * natLen, Math.min(M.maxLength * natLen, Math.hypot(dx, dy)));
+    // 손바닥 방향 대비 꺾인 각도를 제한
+    let bend = Math.atan2(dy, dx) - Math.atan2(fwd.y, fwd.x);
+    bend = Math.atan2(Math.sin(bend), Math.cos(bend));
+    // 손가락 부분이 짧을수록(접을수록) 덜 꺾어야 안쪽 가장자리가 뒤집히지 않음
+    const bendLimit = M.maxBend * Math.min(1, len / (220 * kx));
+    bend = Math.max(-bendLimit, Math.min(bendLimit, bend));
+    const fa = Math.atan2(fwd.y, fwd.x) + bend;
+    const end = { x: start.x + Math.cos(fa) * len, y: start.y + Math.sin(fa) * len };
+    const ctrl = { x: start.x + fwd.x * len * 0.5, y: start.y + fwd.y * len * 0.5 };
+
+    // 곡선 위 t 지점의 위치와 그 지점에서 장갑의 가로 방향(1px당 이동량)
+    const at = (t) => {
+      const u = 1 - t;
+      const x = u * u * start.x + 2 * u * t * ctrl.x + t * t * end.x;
+      const y = u * u * start.y + 2 * u * t * ctrl.y + t * t * end.y;
+      let tx = 2 * u * (ctrl.x - start.x) + 2 * t * (end.x - ctrl.x);
+      let ty = 2 * u * (ctrl.y - start.y) + 2 * t * (end.y - ctrl.y);
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl;
+      ty /= tl;
+      const rx = -ty * flip * kx, ry = tx * flip * kx;
+      return { x: x - rx * M.centerX, y: y - ry * M.centerX, rx, ry }; // x,y = 이미지 왼쪽 끝
+    };
+    const rh = fingerRows / M.slices;
+    for (let i = 0; i < M.slices; i++) {
+      const q0 = at(i / M.slices), q1 = at((i + 1) / M.slices);
+      const r0 = M.knuckleRow + i * rh;
+      const ov = Math.max(0, Math.min(3, ih - r0 - rh)); // 띠 사이 틈 방지 (아래 띠와 겹치게)
+      c.save();
+      // 이미지 가로 1px → (rx, ry), 세로 1줄 → q0에서 q1까지를 rh줄로 나눈 만큼
+      c.transform(q0.rx, q0.ry, (q1.x - q0.x) / rh, (q1.y - q0.y) / rh, q0.x, q0.y);
+      c.drawImage(img, 0, r0, iw, rh + ov, 0, 0, iw, rh + ov);
+      c.restore();
+    }
   }
 }
 
