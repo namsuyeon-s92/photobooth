@@ -475,7 +475,7 @@ function drawGlasses(c) {
 
 /* 털모자: 앞 챙 가운데(이미지 222, 262)가 이마에, 귀덮개가 귀 위에 오도록 */
 function drawKnitHat(c) {
-  if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.6, 222, 262);
+  if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.68, 222, 262);
 }
 
 /* 눈사람 모자: 하얀 털모자 + 꼭대기 방울 + 빨간 귀마개 */
