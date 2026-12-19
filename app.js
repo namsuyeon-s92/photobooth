@@ -237,7 +237,7 @@ function detect(now) {
   } else {
     hands = trackHands([]); // 안 쓰는 동안엔 오래된 손 위치를 비워 둠
   }
-  const needSeg = view === "grid" || EFFECTS[current].bg;
+  const needSeg = view === "grid" || EFFECTS[current].bg || EFFECTS[current].layers.some((l) => BEHIND_PEOPLE.has(l));
   if (segmenter && needSeg) {
     const r = segmenter.segmentForVideo(video, now);
     const m = r.confidenceMasks && r.confidenceMasks[0];
@@ -628,26 +628,58 @@ function updateParticles(dt) {
   }
 }
 
-/* 얼굴 위로는 눈·별이 안 지나가게: 얼굴을 감싼 타원 안쪽은 숨기고 가장자리는 서서히 흐리게 */
+/* 눈·별은 사람 뒤로 내리게: 사람 인식 마스크로 사람 부분을 지운 뒤 화면에 얹는다.
+   (사람 인식이 아직 준비 안 됐으면 얼굴 주변만 비워 두는 방식으로 대신함) */
+const BEHIND_PEOPLE = new Set(["snow", "stars"]);
+const fxCanvas = document.createElement("canvas");
+const fxCtx = fxCanvas.getContext("2d");
+let usingPersonMask = false;
+
+function drawBehindPeople(c, W, H, name) {
+  if (!maskReady) {
+    SCENE_LAYERS[name](c, W, H);
+    return;
+  }
+  if (fxCanvas.width !== W || fxCanvas.height !== H) {
+    fxCanvas.width = W;
+    fxCanvas.height = H;
+  }
+  fxCtx.globalCompositeOperation = "source-over";
+  fxCtx.clearRect(0, 0, W, H);
+  usingPersonMask = true;
+  SCENE_LAYERS[name](fxCtx, W, H);
+  usingPersonMask = false;
+  // 사람이 있는 자리의 눈을 지움 (마스크도 화면처럼 좌우 반전)
+  fxCtx.globalCompositeOperation = "destination-out";
+  fxCtx.save();
+  fxCtx.translate(W, 0);
+  fxCtx.scale(-1, 1);
+  fxCtx.drawImage(maskCanvas, 0, 0, W, H);
+  fxCtx.restore();
+  fxCtx.globalCompositeOperation = "source-over";
+  c.drawImage(fxCanvas, 0, 0);
+}
+
 let faceZones = [];
 function setFaceZones(geos) {
   faceZones = geos.map((g) => ({
     cx: (g.top.x + g.chin.x) / 2,
     cy: (g.top.y + g.chin.y) / 2,
-    rx: g.fw * 0.55,
-    ry: Math.hypot(g.chin.x - g.top.x, g.chin.y - g.top.y) * 0.62,
+    rx: g.fw * 0.62,
+    ry: Math.hypot(g.chin.x - g.top.x, g.chin.y - g.top.y) * 0.72,
     cos: Math.cos(g.ang),
     sin: Math.sin(g.ang),
   }));
 }
 function faceClear(x, y) {
+  if (usingPersonMask) return 1;
   let vis = 1;
   for (const z of faceZones) {
     const dx = x - z.cx, dy = y - z.cy;
     const u = (dx * z.cos + dy * z.sin) / z.rx;
     const v = (-dx * z.sin + dy * z.cos) / z.ry;
     const d = Math.sqrt(u * u + v * v); // 1 = 타원 경계
-    vis = Math.min(vis, Math.max(0, Math.min(1, (d - 0.85) / 0.3)));
+    vis = Math.min(vis, Math.max(0, Math.min(1, (d - 1) / 0.25)));
   }
   return vis;
 }
@@ -823,7 +855,8 @@ function render(c, W, H, effect) {
   setFaceZones(geos);
   for (const name of effect.layers) {
     if (SCENE_LAYERS[name]) {
-      SCENE_LAYERS[name](c, W, H);
+      if (BEHIND_PEOPLE.has(name)) drawBehindPeople(c, W, H, name);
+      else SCENE_LAYERS[name](c, W, H);
       continue;
     }
     if (HAND_LAYERS[name]) {
