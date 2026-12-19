@@ -38,7 +38,7 @@ const EFFECTS = [
   { name: "눈사람", layers: ["ground", "scarf", "snowHat", "orangeNose", "snow"] },
   { name: "벙어리 장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
-  { name: "꼬깔", layers: ["partyHat"] },
+  { name: "털모자", layers: ["knitHat"] },
 ];
 
 let current = 4;
@@ -311,7 +311,7 @@ function pompom(c, x, y, r) {
 
 /* ---------- 소품 이미지 ---------- */
 // 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
-const ASSET_VERSION = 9;
+const ASSET_VERSION = 10;
 function loadImg(src) {
   src += `?v=${ASSET_VERSION}`;
   const img = new Image();
@@ -321,6 +321,7 @@ function loadImg(src) {
 const IMG = {
   hat: loadImg("assets/santa_hat.png"),
   mitten: loadImg("assets/mitten.png"),
+  knitHat: loadImg("assets/knit_hat.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -472,33 +473,9 @@ function drawGlasses(c) {
   c.stroke();
 }
 
-function drawPartyHat(c) {
-  c.save();
-  c.beginPath();
-  c.moveTo(-0.3, 0);
-  c.lineTo(0, -0.8);
-  c.lineTo(0.3, 0);
-  c.quadraticCurveTo(0, 0.07, -0.3, 0);
-  c.closePath();
-  c.clip();
-  c.fillStyle = "#fff";
-  c.fillRect(-0.4, -0.9, 0.8, 1);
-  c.strokeStyle = "#d8262f";
-  c.lineWidth = 0.07;
-  for (let i = -8; i < 10; i++) {
-    c.beginPath();
-    c.moveTo(-0.4, i * 0.13);
-    c.lineTo(0.4, i * 0.13 - 0.3);
-    c.stroke();
-  }
-  const g = c.createLinearGradient(-0.3, 0, 0.3, 0);
-  g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,.2)");
-  c.fillStyle = g;
-  c.fillRect(-0.4, -0.9, 0.8, 1);
-  c.restore();
-  c.fillStyle = "#e9c46a";
-  circle(c, 0, -0.8, 0.055);
+/* 털모자: 앞 챙 가운데(이미지 222, 262)가 이마에, 귀덮개가 귀 위에 오도록 */
+function drawKnitHat(c) {
+  if (ready(IMG.knitHat)) drawImg(c, IMG.knitHat, 1.6, 222, 262);
 }
 
 /* 눈사람 모자: 하얀 털모자 + 꼭대기 방울 + 빨간 귀마개 */
@@ -612,7 +589,7 @@ const FACE_LAYERS = {
   antlers: { at: "top", dy: 0.04, fn: drawAntlers },
   nose: { at: "nose", dy: 0, fn: drawNose },
   glasses: { at: "eyes", dy: 0, fn: drawGlasses },
-  partyHat: { at: "top", dy: 0.03, fn: drawPartyHat },
+  knitHat: { at: "top", dy: 0.08, fn: drawKnitHat },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
   snowHat: { at: "top", dy: 0.06, fn: drawSnowHat },
   orangeNose: { at: "nose", dy: 0, fn: drawOrangeNose },
