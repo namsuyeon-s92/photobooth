@@ -39,8 +39,6 @@ const EFFECTS = [
   { name: "장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "털모자", layers: ["knitHat"] },
-  // ---- 2페이지 ----
-  { name: "털모자 2", layers: ["knitHat2"] },
 ];
 const PER_PAGE = 9;
 const PAGE_COUNT = Math.ceil(EFFECTS.length / PER_PAGE);
@@ -329,7 +327,6 @@ const IMG = {
   mitten: loadImg("assets/mitten.png"),
   knitHat: loadImg("assets/knit_hat.png"),
   treeCostume: loadImg("assets/tree_costume.png"),
-  knitHat2: loadImg("assets/knit_hat2.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -457,11 +454,6 @@ function drawGlasses(c) {
   c.stroke();
 }
 
-/* 털모자 2: 앞 챙 아랫선(약 -4.7° 기울어짐)을 이마와 나란하게, 그 가운데(이미지 400, 436)가 이마에 */
-function drawKnitHat2(c) {
-  if (ready(IMG.knitHat2)) drawImg(c, IMG.knitHat2, 1.5, 400, 436, 0.082);
-}
-
 /* 트리 옷: 옷 구멍 가운데(이미지 253, 295)가 얼굴 가운데에 오도록, 구멍 높이 ≈ 얼굴 길이 */
 function drawTreeCostume(c) {
   if (ready(IMG.treeCostume)) drawImg(c, IMG.treeCostume, 2.0, 253, 295);
@@ -506,7 +498,6 @@ const FACE_LAYERS = {
   glasses: { at: "eyes", dy: 0, fn: drawGlasses },
   knitHat: { at: "top", dy: 0.25, fn: drawKnitHat },
   treeCostume: { at: "center", dy: 0, fn: drawTreeCostume },
-  knitHat2: { at: "top", dy: 0.25, fn: drawKnitHat2 },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
 };
 
