@@ -310,7 +310,10 @@ function pompom(c, x, y, r) {
 }
 
 /* ---------- 소품 이미지 ---------- */
+// 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
+const ASSET_VERSION = 9;
 function loadImg(src) {
+  src += `?v=${ASSET_VERSION}`;
   const img = new Image();
   img.src = src;
   return img;
@@ -338,7 +341,7 @@ function drawHat(c) {
     // 흰 털 띠의 아랫선(이미지에서 약 26° 기울어짐)을 이마와 나란하게 세우고,
     // 그 아랫선 가운데가 이마 위쪽(머리선 살짝 아래)에 오도록
     c.translate(0, 0.1);
-    drawImg(c, IMG.hat, 1.55, 157.8, 199.4, -Math.PI / 4); // -45°
+    drawImg(c, IMG.hat, 1.55, 157.8, 199.4, -0.447);
     return;
   }
   drawHatShape(c);

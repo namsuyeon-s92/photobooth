@@ -4,7 +4,7 @@ html, body { height: 100%; }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", sans-serif;
-  background: #efe4d2 url("assets/background.jpg") repeat;
+  background: #efe4d2 url("assets/background.jpg?v=9") repeat;
   background-size: 480px auto;
   display: flex;
   align-items: center;
