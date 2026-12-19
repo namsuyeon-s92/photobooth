@@ -39,6 +39,8 @@ const EFFECTS = [
   { name: "장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "털모자", layers: ["knitHat"] },
+  // ---- 2페이지 ----
+  { name: "진저브레드", layers: ["gingerbread"] },
 ];
 const PER_PAGE = 9;
 const PAGE_COUNT = Math.ceil(EFFECTS.length / PER_PAGE);
@@ -315,7 +317,7 @@ function pompom(c, x, y, r) {
 
 /* ---------- 소품 이미지 ---------- */
 // 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
-const ASSET_VERSION = 13;
+const ASSET_VERSION = 14;
 function loadImg(src) {
   src += `?v=${ASSET_VERSION}`;
   const img = new Image();
@@ -327,6 +329,7 @@ const IMG = {
   mitten: loadImg("assets/mitten.png"),
   knitHat: loadImg("assets/knit_hat.png"),
   treeCostume: loadImg("assets/tree_costume.png"),
+  gingerbread: loadImg("assets/gingerbread_frame.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -659,6 +662,14 @@ function faceClear(x, y) {
 }
 
 const SCENE_LAYERS = {
+  // 진저브레드 얼굴 구멍 판: 화면에 고정, 사람이 구멍에 얼굴을 맞춰 들어감
+  gingerbread(c, W, H) {
+    const img = IMG.gingerbread;
+    if (!ready(img)) return;
+    const s = Math.min(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    c.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  },
   snow(c, W) {
     const cw = c.canvas.width, ch = c.canvas.height;
     for (const p of snow) {
