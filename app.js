@@ -623,7 +623,8 @@ const MITTEN = {
   cuffBottom: 112, // 털 소매가 끝나는 y → 손목 위치
   centerX: 205,    // 손바닥 부분 가운데 x
   knitLength: 385, // 소매 끝 ~ 장갑 끝 길이
-  handLength: 1.85, // 손목~중지 뿌리 길이의 몇 배를 장갑 길이로 할지
+  handLength: 1.95, // 손목~중지 뿌리 길이의 몇 배를 장갑 길이로 할지
+  shift: 0.3,       // 장갑 전체를 손가락 쪽으로 밀어 올리는 정도 (손목~중지 뿌리 길이 기준)
 };
 
 function drawMittens(c, handsPx) {
@@ -640,6 +641,7 @@ function drawMittens(c, handsPx) {
     c.save();
     c.translate(P[0].x, P[0].y);
     c.rotate(theta);
+    c.translate(0, -MITTEN.shift * s); // 손가락 쪽(위)으로 이동
     c.scale(thumbSide > 0 ? -k : k, -k); // 세로 뒤집기: 장갑 끝이 손가락 쪽(위)으로
     c.drawImage(img, -MITTEN.centerX, -MITTEN.cuffBottom);
     c.restore();
