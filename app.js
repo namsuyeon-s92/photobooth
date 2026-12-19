@@ -31,9 +31,9 @@ const flashEl = $("#flash");
 /* ================= 효과 목록 (3×3, 가운데는 기본) ================= */
 const EFFECTS = [
   { name: "별빛 산타", layers: ["stars", "hat"] },
-  { name: "산타 풀세트", layers: ["beard", "hat"] },
-  { name: "루돌프 안경", layers: ["antlers", "glasses", "nose"] },
   { name: "눈 오는 산타", layers: ["hat", "snow"] },
+  { name: "루돌프 안경", layers: ["antlers", "glasses", "nose"] },
+  { name: "트리 옷", layers: ["treeCostume"] },
   { name: "기본", layers: [] },
   { name: "눈사람", layers: ["ground", "scarf", "snowHat", "orangeNose", "snow"] },
   { name: "벙어리 장갑", layers: ["mittens", "snow"] },
@@ -260,6 +260,7 @@ function geo(f, W, H) {
     nose: p(4),
     mouth: p(13),
     eyes: mid(mid(p(33), p(133)), mid(p(362), p(263))),
+    center: mid(p(10), p(152)),
   };
 }
 
@@ -311,7 +312,7 @@ function pompom(c, x, y, r) {
 
 /* ---------- 소품 이미지 ---------- */
 // 이미지 파일을 바꾸면 이 숫자를 올려야 브라우저가 예전 이미지를 다시 쓰지 않음
-const ASSET_VERSION = 11;
+const ASSET_VERSION = 12;
 function loadImg(src) {
   src += `?v=${ASSET_VERSION}`;
   const img = new Image();
@@ -322,6 +323,7 @@ const IMG = {
   hat: loadImg("assets/santa_hat.png"),
   mitten: loadImg("assets/mitten.png"),
   knitHat: loadImg("assets/knit_hat.png"),
+  treeCostume: loadImg("assets/tree_costume.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -374,30 +376,6 @@ function drawHatShape(c) {
   pompom(c, 0.84, -0.46, 0.13);
 }
 
-function drawBeard(c) {
-  const g = c.createRadialGradient(0, 0.1, 0.05, 0, 0.3, 0.6);
-  g.addColorStop(0, "#ffffff");
-  g.addColorStop(1, "#d9d9d9");
-  c.fillStyle = g;
-  c.beginPath();
-  c.ellipse(0, 0.3, 0.42, 0.5, 0, 0, Math.PI * 2);
-  c.fill();
-  for (let i = 0; i < 24; i++) {
-    const a = -0.15 + ((Math.PI + 0.3) * i) / 23;
-    c.fillStyle = i % 2 ? "#f2f2f2" : "#e4e4e4";
-    circle(c, Math.cos(a) * 0.42, 0.3 + Math.sin(a) * 0.5, 0.085);
-  }
-  // 콧수염
-  c.fillStyle = "#ffffff";
-  c.strokeStyle = "rgba(0,0,0,.12)";
-  c.lineWidth = 0.01;
-  for (const s of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(s * 0.13, -0.02, 0.17, 0.07, s * -0.25, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  }
-}
 
 function drawAntlers(c) {
   if (ready(IMG.antlers)) {
@@ -471,6 +449,11 @@ function drawGlasses(c) {
   c.moveTo(outer, -0.06);
   c.lineTo(outer + 0.1, -0.03);
   c.stroke();
+}
+
+/* 트리 옷: 옷 구멍 가운데(이미지 253, 295)가 얼굴 가운데에 오도록, 구멍 높이 ≈ 얼굴 길이 */
+function drawTreeCostume(c) {
+  if (ready(IMG.treeCostume)) drawImg(c, IMG.treeCostume, 2.0, 253, 295);
 }
 
 /* 털모자: 일자로 편 앞 챙 가운데(이미지 222, 284)가 이마에, 귀덮개가 귀 위에 오도록 */
@@ -585,11 +568,11 @@ function drawScarf(c) {
 
 const FACE_LAYERS = {
   hat: { at: "top", dy: -0.02, fn: drawHat },
-  beard: { at: "mouth", dy: 0, fn: drawBeard },
   antlers: { at: "top", dy: 0.04, fn: drawAntlers },
   nose: { at: "nose", dy: 0, fn: drawNose },
   glasses: { at: "eyes", dy: 0, fn: drawGlasses },
   knitHat: { at: "top", dy: 0.25, fn: drawKnitHat },
+  treeCostume: { at: "center", dy: 0, fn: drawTreeCostume },
   scarf: { at: "chin", dy: 0, fn: drawScarf },
   snowHat: { at: "top", dy: 0.06, fn: drawSnowHat },
   orangeNose: { at: "nose", dy: 0, fn: drawOrangeNose },
