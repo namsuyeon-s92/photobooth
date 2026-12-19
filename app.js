@@ -36,7 +36,7 @@ const EFFECTS = [
   { name: "트리 옷", layers: ["treeCostume"] },
   { name: "기본", layers: [] },
   { name: "눈사람", layers: ["ground", "scarf", "snow"] },
-  { name: "벙어리 장갑", layers: ["mittens", "snow"] },
+  { name: "장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "털모자", layers: ["knitHat"] },
 ];
