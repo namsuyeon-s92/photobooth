@@ -564,6 +564,9 @@ function drawSnowHat(c) {
 
 /* 눈사람 코: 주황색 동그라미 */
 function drawOrangeNose(c) {
+  // 루돌프 빨간 코와 같은 크기: 빨간 코 공 지름 ≈ 0.302 × (61/65) ≈ 0.283 → 반지름 0.142
+  const k = 0.142 / 0.09;
+  c.scale(k, k);
   const g = c.createRadialGradient(-0.03, -0.035, 0.005, 0, 0, 0.1);
   g.addColorStop(0, "#ffc06b");
   g.addColorStop(0.55, "#ff8a1f");
