@@ -679,7 +679,7 @@ const snow = Array.from({ length: 380 }, () => {
   const depth = Math.random() ** 2.4; // 0 = 멀리(작고 느림), 1 = 가까이(크고 빠름)
   return {
     x: Math.random(), y: Math.random(),
-    r: 0.0012 + depth * 0.0075,
+    r: 0.0016 + depth * 0.0098,
     vy: 0.05 + depth * 0.12,
     ph: rand(0, 6.28), sway: rand(0.008, 0.03),
     rot: rand(0, 6.28), vr: rand(-1.2, 1.2),
