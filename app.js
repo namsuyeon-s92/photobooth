@@ -36,7 +36,7 @@ const EFFECTS = [
   { name: "눈 오는 산타", layers: ["hat", "snow"] },
   { name: "기본", layers: [] },
   { name: "눈사람", layers: ["ground", "scarf", "snow"] },
-  { name: "털장갑", layers: ["gloves", "snow"] },
+  { name: "벙어리 장갑", layers: ["mittens", "snow"] },
   { name: "크리스마스 트리", layers: ["snow"], bg: "tree" },
   { name: "꼬깔", layers: ["partyHat"] },
 ];
@@ -230,7 +230,7 @@ function detect(now) {
     const r = faceLandmarker.detectForVideo(video, now);
     faces = trackFaces(r.faceLandmarks || []);
   }
-  const needHands = view === "grid" || EFFECTS[current].layers.includes("gloves");
+  const needHands = view === "grid" || EFFECTS[current].layers.includes("mittens");
   if (handLandmarker && needHands) {
     const r = handLandmarker.detectForVideo(video, now);
     hands = trackHands(r.landmarks || []);
@@ -317,6 +317,7 @@ function loadImg(src) {
 }
 const IMG = {
   hat: loadImg("assets/santa_hat.png"),
+  mitten: loadImg("assets/mitten.png"),
   antlers: loadImg("assets/reindeer_antlers.png"),
   nose: loadImg("assets/reindeer_nose.png"),
 };
@@ -335,8 +336,8 @@ function drawImg(c, img, width, ax, ay, rot = 0) {
 function drawHat(c) {
   if (ready(IMG.hat)) {
     // 흰 털 띠 가운데가 이마 위에 오도록
-    c.translate(0, -0.1);
-    drawImg(c, IMG.hat, 1.6, 250, 195, 0.22);
+    c.translate(0, -0.03);
+    drawImg(c, IMG.hat, 1.75, 250, 195, 0.22);
     return;
   }
   drawHatShape(c);
@@ -528,116 +529,43 @@ const FACE_LAYERS = {
   scarf: { at: "chin", dy: 0, fn: drawScarf },
 };
 
-/* ---------- 손 모양에 맞춘 털장갑 ----------
-   손 관절 21개를 이어 손바닥과 손가락을 두툼한 선으로 그리면
-   손가락을 펴든 접든 실제 손 모양 그대로 장갑이 따라간다. */
-const FINGERS = [
-  { chain: [1, 2, 3, 4], w: 0.34 },     // 엄지
-  { chain: [5, 6, 7, 8], w: 0.29 },     // 검지
-  { chain: [9, 10, 11, 12], w: 0.3 },   // 중지
-  { chain: [13, 14, 15, 16], w: 0.28 }, // 약지
-  { chain: [17, 18, 19, 20], w: 0.24 }, // 새끼
-];
-const PALM = [0, 1, 2, 5, 9, 13, 17];
-
-// 니트 무늬 (V자 코)
-const knit = document.createElement("canvas");
-knit.width = 12;
-knit.height = 14;
-{
-  const k = knit.getContext("2d");
-  k.strokeStyle = "rgba(90,0,10,.32)";
-  k.lineWidth = 1.6;
-  k.lineCap = "round";
-  k.beginPath();
-  k.moveTo(1.5, 2); k.lineTo(6, 11); k.lineTo(10.5, 2);
-  k.stroke();
-  k.strokeStyle = "rgba(255,190,190,.35)";
-  k.lineWidth = 1;
-  k.beginPath();
-  k.moveTo(3, 2); k.lineTo(6, 8.5); k.lineTo(9, 2);
-  k.stroke();
-}
-
-const gloveCanvas = document.createElement("canvas");
-const gctx = gloveCanvas.getContext("2d");
-
+/* ---------- 손에 끼는 벙어리 장갑 ----------
+   손목(0)에서 중지 뿌리(9) 방향으로 장갑을 세우고,
+   엄지가 있는 쪽에 장갑 엄지가 오도록 좌우를 맞춘다. */
 function handPts(h, W, H) {
   const pts = h.map ? h : Object.keys(h).sort((x, y) => x - y).map((k) => h[k]);
   return pts.map((q) => ({ x: (1 - q.x) * W, y: q.y * H }));
 }
 
-function gloveShape(c, P, s, extra, color) {
-  c.strokeStyle = c.fillStyle = color;
-  c.lineCap = c.lineJoin = "round";
-  // 손바닥
-  c.lineWidth = s * 0.32 + extra;
-  c.beginPath();
-  PALM.forEach((i, n) => (n ? c.lineTo(P[i].x, P[i].y) : c.moveTo(P[i].x, P[i].y)));
-  c.closePath();
-  c.fill();
-  c.stroke();
-  // 손가락
-  for (const f of FINGERS) {
-    c.lineWidth = s * f.w + extra;
-    c.beginPath();
-    f.chain.forEach((i, n) => (n ? c.lineTo(P[i].x, P[i].y) : c.moveTo(P[i].x, P[i].y)));
-    c.stroke();
-  }
-}
+// mitten.png 기준 값 (잘라낸 이미지 332×497, 손가락 끝이 아래쪽, 엄지가 왼쪽)
+const MITTEN = {
+  cuffBottom: 112, // 털 소매가 끝나는 y → 손목 위치
+  centerX: 205,    // 손바닥 부분 가운데 x
+  knitLength: 385, // 소매 끝 ~ 장갑 끝 길이
+  handLength: 1.85, // 손목~중지 뿌리 길이의 몇 배를 장갑 길이로 할지
+};
 
-function drawGloves(c, handsPx, W, H) {
-  if (!handsPx.length) return;
-  if (gloveCanvas.width !== W || gloveCanvas.height !== H) {
-    gloveCanvas.width = W;
-    gloveCanvas.height = H;
-  }
-  const g = gctx;
-  g.globalCompositeOperation = "source-over";
-  g.clearRect(0, 0, W, H);
+function drawMittens(c, handsPx) {
+  const img = IMG.mitten;
+  if (!ready(img)) return;
   for (const P of handsPx) {
     const s = Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y);
-    gloveShape(g, P, s, s * 0.06, "#7f0f17"); // 테두리 그림자
-    gloveShape(g, P, s, 0, "#d3252f");        // 장갑 본체
-  }
-  // 장갑 안쪽에만 니트 무늬와 흰 점무늬 띠
-  g.globalCompositeOperation = "source-atop";
-  for (const P of handsPx) {
-    const s = Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y);
-    const ang = Math.atan2(P[9].y - P[0].y, P[9].x - P[0].x) + Math.PI / 2;
-    const pat = g.createPattern(knit, "repeat");
-    const k = s / 70;
-    pat.setTransform(new DOMMatrix().translate(P[0].x, P[0].y).rotate((ang * 180) / Math.PI).scale(k, k));
-    g.fillStyle = pat;
-    g.fillRect(0, 0, W, H);
-    // 손목과 손가락 뿌리 사이에 흰 점 두 줄
-    g.save();
-    g.translate(P[0].x + (P[9].x - P[0].x) * 0.5, P[0].y + (P[9].y - P[0].y) * 0.5);
-    g.rotate(ang);
-    g.scale(s, s);
-    g.fillStyle = "#fff4e6";
-    for (let row = 0; row < 2; row++) {
-      for (let i = -6; i <= 6; i++) circle(g, i * 0.1 + row * 0.05, row * 0.11 - 0.05, 0.03);
-    }
-    g.restore();
-  }
-  g.globalCompositeOperation = "source-over";
-  c.drawImage(gloveCanvas, 0, 0);
-
-  // 손목의 하얀 털 소매
-  for (const P of handsPx) {
-    const s = Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y);
-    const dx = (P[0].x - P[9].x) / s, dy = (P[0].y - P[9].y) / s;
+    if (s < 4) continue;
+    const ux = (P[9].x - P[0].x) / s, uy = (P[9].y - P[0].y) / s;
+    const theta = Math.atan2(uy, ux) + Math.PI / 2; // 손가락 방향이 위(-y)가 되도록
+    // 장갑 기준 오른쪽(x축) 방향으로 엄지가 있으면 좌우 반전
+    const thumbSide = (P[2].x - P[0].x) * Math.cos(theta) + (P[2].y - P[0].y) * Math.sin(theta);
+    const k = (MITTEN.handLength * s) / MITTEN.knitLength;
     c.save();
-    c.translate(P[0].x + dx * s * 0.12, P[0].y + dy * s * 0.12);
-    c.rotate(Math.atan2(dy, dx) - Math.PI / 2);
-    c.scale(s, s);
-    fur(c, -0.52, -0.2, 1.04, 0.4);
+    c.translate(P[0].x, P[0].y);
+    c.rotate(theta);
+    c.scale(thumbSide > 0 ? -k : k, -k); // 세로 뒤집기: 장갑 끝이 손가락 쪽(위)으로
+    c.drawImage(img, -MITTEN.centerX, -MITTEN.cuffBottom);
     c.restore();
   }
 }
 
-const HAND_LAYERS = { gloves: drawGloves };
+const HAND_LAYERS = { mittens: drawMittens };
 
 /* ---------- 화면 전체 효과 (눈, 별가루, 눈더미) ---------- */
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -700,14 +628,41 @@ function updateParticles(dt) {
   }
 }
 
+/* 얼굴 위로는 눈·별이 안 지나가게: 얼굴을 감싼 타원 안쪽은 숨기고 가장자리는 서서히 흐리게 */
+let faceZones = [];
+function setFaceZones(geos) {
+  faceZones = geos.map((g) => ({
+    cx: (g.top.x + g.chin.x) / 2,
+    cy: (g.top.y + g.chin.y) / 2,
+    rx: g.fw * 0.55,
+    ry: Math.hypot(g.chin.x - g.top.x, g.chin.y - g.top.y) * 0.62,
+    cos: Math.cos(g.ang),
+    sin: Math.sin(g.ang),
+  }));
+}
+function faceClear(x, y) {
+  let vis = 1;
+  for (const z of faceZones) {
+    const dx = x - z.cx, dy = y - z.cy;
+    const u = (dx * z.cos + dy * z.sin) / z.rx;
+    const v = (-dx * z.sin + dy * z.cos) / z.ry;
+    const d = Math.sqrt(u * u + v * v); // 1 = 타원 경계
+    vis = Math.min(vis, Math.max(0, Math.min(1, (d - 0.85) / 0.3)));
+  }
+  return vis;
+}
+
 const SCENE_LAYERS = {
   snow(c, W) {
     const cw = c.canvas.width, ch = c.canvas.height;
     for (const p of snow) {
+      const x = p.x * cw, y = p.y * ch;
+      const vis = faceClear(x, y);
+      if (vis <= 0) continue;
       const d = p.r * W * 2.2;
-      c.globalAlpha = p.a;
+      c.globalAlpha = p.a * vis;
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.translate(p.x * cw, p.y * ch);
+      c.translate(x, y);
       c.rotate(p.rot);
       c.drawImage(p.sprite, -d / 2, -d / 2, d, d);
     }
@@ -716,10 +671,15 @@ const SCENE_LAYERS = {
   },
   stars(c, W) {
     for (const p of confetti) {
+      const x = p.x * c.canvas.width, y = p.y * c.canvas.height;
+      const vis = faceClear(x, y);
+      if (vis <= 0) continue;
+      c.globalAlpha = vis;
       c.fillStyle = p.color;
-      starPath(c, p.x * c.canvas.width, p.y * c.canvas.height, p.s * W, p.rot);
+      starPath(c, x, y, p.s * W, p.rot);
       c.fill();
     }
+    c.globalAlpha = 1;
   },
   ground(c, W, H) {
     const g = c.createLinearGradient(0, H * 0.82, 0, H);
@@ -860,6 +820,7 @@ function render(c, W, H, effect) {
     drawVideo(c, W, H);
   }
   const geos = faces.map((f) => geo(f, W, H));
+  setFaceZones(geos);
   for (const name of effect.layers) {
     if (SCENE_LAYERS[name]) {
       SCENE_LAYERS[name](c, W, H);
