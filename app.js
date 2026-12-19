@@ -400,7 +400,7 @@ function drawBeard(c) {
 
 function drawAntlers(c) {
   if (ready(IMG.antlers)) {
-    drawImg(c, IMG.antlers, 1.5, IMG.antlers.naturalWidth / 2, IMG.antlers.naturalHeight * 0.85);
+    drawImg(c, IMG.antlers, 1.575, IMG.antlers.naturalWidth / 2, IMG.antlers.naturalHeight * 0.85);
     return;
   }
   for (const s of [-1, 1]) {
